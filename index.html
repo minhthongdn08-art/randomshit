@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LifeFlow — Ứng dụng Quản lý Thời gian & Hiệu suất Cá nhân</title>
+<style>
+  :root {
+    --bg: #f6f4ef;
+    --surface: #ffffff;
+    --surface-2: #efece4;
+    --ink: #1c1b18;
+    --muted: #66635b;
+    --accent: #2563eb;
+    --accent-soft: #dbeafe;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --border: #1c1b18;
+    --shadow: 4px 4px 0px #1c1b18;
+  }
+
+  [data-theme="dark"] {
+    --bg: #141417;
+    --surface: #1e1e24;
+    --surface-2: #282830;
+    --ink: #f3f2ee;
+    --muted: #a1a1aa;
+    --accent: #60a5fa;
+    --accent-soft: #1e3a5f;
+    --success: #4ade80;
+    --danger: #f87171;
+    --border: #e4e4e7;
+    --shadow: 4px 4px 0px #000000;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    padding: 20px;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .app-shell {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 2.5px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 18px 20px;
+  }
+
+  header.top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    border: 2px solid var(--border);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 1.2rem;
+    box-shadow: 2px 2px 0px var(--border);
+  }
+
+  .brand h1 {
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .brand p {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    color: var(--ink);
+  }
+
+  button {
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    box-shadow: 2px 2px 0px var(--border);
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+
+  button:hover {
+    transform: translate(-1px, -1px);
+  }
+
+  button:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0px var(--border);
+  }
+
+  button.primary {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  button.danger {
+    background: var(--danger);
+    color: #ffffff;
+  }
+
+  input, select, textarea {
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 0.9rem;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 20px;
+  }
+
+  .grid-main {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 960px) {
+    .grid-main {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 8px;
+  }
+
+  .section-title h2 {
+    font-size: 1.08rem;
+    font-weight: 800;
+  }
+
+  .pill {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1.5px solid var(--border);
+  }
+
+  /* Countdown list */
+  .deadline-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .deadline-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+
+  .deadline-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+  }
+
+  .countdown-tag {
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  /* Pomodoro */
+  .pomo-display {
+    text-align: center;
+    padding: 12px 0;
+  }
+
+  .pomo-time {
+    font-size: 3rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pomo-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 10px 0 14px;
+  }
+
+  .music-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1.5px dashed var(--border);
+    font-size: 0.85rem;
+  }
+
+  /* Todo */
+  .todo-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .todo-form input {
+    flex: 1;
+  }
+
+  .todo-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 250px;
+    overflow-y: auto;
+  }
+
+  .todo-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 11px;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+  }
+
+  .todo-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+  }
+
+  .todo-item.done span {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  /* Timetable */
+  .timetable-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .timetable-wrap {
+    max-height: 440px;
+    overflow-y: auto;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+  }
+
+  table.timetable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  table.timetable th,
+  table.timetable td {
+    border-bottom: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+  }
+
+  table.timetable th {
+    position: sticky;
+    top: 0;
+    background: var(--surface-2);
+    z-index: 1;
+    font-weight: 800;
+  }
+
+  .slot-time {
+    width: 110px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .slot-task {
+    cursor: pointer;
+    min-height: 32px;
+  }
+
+  .slot-task.has-task {
+    background: var(--accent-soft);
+    font-weight: 600;
+  }
+
+  /* Analytics */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 18px;
+  }
+
+  canvas.chart-canvas {
+    width: 100%;
+    height: 220px;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    display: block;
+  }
+
+  .small-btn {
+    padding: 4px 9px;
+    font-size: 0.78rem;
+    box-shadow: 1.5px 1.5px 0px var(--border);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="card top-bar">
+    <div class="brand">
+      <div class="brand-badge">LF</div>
+      <div>
+        <h1>LifeFlow</h1>
+        <p id="currentClock">Đang tải thời gian...</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="themeToggle" type="button">Chế độ Tối</button>
+      <button id="resetDemoBtn" type="button">Nạp dữ liệu mẫu</button>
+    </div>
+  </header>
+
+  <section class="grid-2">
+    <!-- Countdown Deadlines -->
+    <div class="card">
+      <div class="section-title">
+        <h2>Đếm ngược Deadline</h2>
+        <span class="pill" id="deadlineCount">0 mục</span>
+      </div>
+      <form class="deadline-form" id="deadlineForm">
+        <input type="text" id="deadlineTitle" placeholder="Tên mục tiêu / deadline..." required style="flex:1; min-width:150px;">
+        <input type="datetime-local" id="deadlineDate" required>
+        <button type="submit" class="primary">Thêm</button>
+      </form>
+      <div class="deadline-list" id="deadlineList"></div>
+    </div>
+
+    <!-- Pomodoro Timer -->
+    <div class="card">
+      <div class="section-title">
+        <h2>Pomodoro Focus</h2>
+        <span class="pill" id="pomoSessionCount">0 phiên hoàn tất</span>
+      </div>
+      <div class="pomo-display">
+        <div class="pomo-time" id="pomoClock">25:00</div>
+        <div class="pomo-controls">
+          <button type="button" class="primary" id="pomoStartBtn">Bắt đầu</button>
+          <button type="button" id="pomoPauseBtn">Tạm dừng</button>
+          <button type="button" id="pomoResetBtn">Đặt lại</button>
+          <select id="pomoMinutes">
+            <option value="25" selected>25 phút (Focus)</option>
+            <option value="50">50 phút (Deep)</option>
+            <option value="5">5 phút (Nghỉ)</option>
+            <option value="15">15 phút (Nghỉ dài)</option>
+          </select>
+        </div>
+      </div>
+      <div class="music-bar">
+        <label for="musicPreset"><strong>Nhạc nền:</strong></label>
+        <select id="musicPreset">
+          <option value="none">Tắt nhạc</option>
+          <option value="lofi">Lo-Fi Ambient (Chime nhẹ)</option>
+          <option value="rain">Brown Noise / Tập trung</option>
+        </select>
+        <button type="button" class="small-btn" id="toggleAudioBtn">Bật âm thanh</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid-main">
+    <!-- 24h Granular Timetable -->
+    <div class="card">
+      <div class="section-title">
+        <h2>Thời khóa biểu 24h (Hỗ trợ giờ lẻ như 11:10, 5:20)</h2>
+        <span class="pill">Click ô để sửa</span>
+      </div>
+      <form class="timetable-controls" id="customSlotForm">
+        <input type="time" id="customSlotTime" step="60" required title="Chọn giờ bất kỳ, ví dụ 11:10 hoặc 05:20">
+        <input type="text" id="customSlotTask" placeholder="Nội dung công việc..." required style="flex:1; min-width:150px;">
+        <button type="submit" class="primary">Lưu mốc giờ</button>
+      </form>
+      <div class="timetable-wrap">
+        <table class="timetable">
+          <thead>
+            <tr>
+              <th>Giờ</th>
+              <th>Hoạt động</th>
+              <th style="width:70px;">Xóa</th>
+            </tr>
+          </thead>
+          <tbody id="timetableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Interactive To-Do Checklist -->
+    <div class="card">
+      <div class="section-title">
+        <h2>Danh sách To-Do</h2>
+        <span class="pill" id="todoProgress">0/0 xong</span>
+      </div>
+      <form class="todo-form" id="todoForm">
+        <input type="text" id="todoInput" placeholder="Thêm việc cần làm hôm nay..." required>
+        <button type="submit" class="primary">Thêm</button>
+      </form>
+      <ul class="todo-list" id="todoList"></ul>
+    </div>
+  </section>
+
+  <!-- Weekly & Monthly Analytics -->
+  <section class="card">
+    <div class="section-title">
+      <h2>Thống kê Hiệu suất Tuần & Tháng</h2>
+      <button type="button" class="small-btn" id="logTodayProgressBtn">+ Ghi nhận hôm nay (+1 điểm)</button>
+    </div>
+    <div class="charts-grid">
+      <div>
+        <p style="font-weight:700; margin-bottom:8px; font-size:0.9rem;">Biểu đồ Đường — 7 Ngày Gần Nhất</p>
+        <canvas id="weeklyChart" class="chart-canvas" width="540" height="220"></canvas>
+      </div>
+      <div>
+        <p style="font-weight:700; margin-bottom:8px; font-size:0.9rem;">Biểu đồ Cột — Hiệu suất Theo Tháng</p>
+        <canvas id="monthlyChart" class="chart-canvas" width="540" height="220"></canvas>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function() {
+  const STORAGE_KEY = "lifeflow_state_v1";
+
+  const defaultSlots = () => {
+    const base = [];
+    for (let h = 5; h <= 23; h++) {
+      const hh = String(h).padStart(2, "0");
+      base.push({ time: `${hh}:00`, task: "" });
+    }
+    base.push({ time: "05:20", task: "Khởi động buổi sáng & uống nước" });
+    base.push({ time: "11:10", task: "Rà soát tiến độ & chuẩn bị bữa trưa" });
+    return base.sort((a, b) => a.time.localeCompare(b.time));
+  };
+
+  const defaultState = () => ({
+    theme: "light",
+    deadlines: [
+      { id: crypto.randomUUID(), title: "Hoàn thiện bản nháp LifeFlow", target: new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 16) },
+      { id: crypto.randomUUID(), title: "Ôn tập Case & Analytics", target: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 16) }
+    ],
+    todos: [
+      { id: crypto.randomUUID(), text: "Kiểm tra tính năng lưu LocalStorage", done: true },
+      { id: crypto.randomUUID(), text: "Cập nhật mốc giờ 11:10 trong lịch", done: false },
+      { id: crypto.randomUUID(), text: "Hoàn thành 2 phiên Pomodoro", done: false }
+    ],
+    slots: defaultSlots(),
+    pomoSessions: 0,
+    weeklyScores: [65, 72, 80, 75, 88, 92, 85],
+    monthlyScores: [70, 76, 82, 79, 85, 90, 88, 91, 86, 93, 89, 95]
+  });
+
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      return { ...defaultState(), ...JSON.parse(raw) };
+    } catch {
+      return defaultState();
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  // Theme
+  function applyTheme() {
+    document.documentElement.setAttribute("data-theme", state.theme);
+    document.getElementById("themeToggle").textContent =
+      state.theme === "dark" ? "Chế độ Sáng" : "Chế độ Tối";
+  }
+
+  document.getElementById("themeToggle").addEventListener("click", () => {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    saveState();
+    applyTheme();
+    renderCharts();
+  });
+
+  document.getElementById("resetDemoBtn").addEventListener("click", () => {
+    state = defaultState();
+    saveState();
+    initAll();
+  });
+
+  // Clock
+  function updateClock() {
+    const now = new Date();
+    document.getElementById("currentClock").textContent =
+      now.toLocaleString("vi-VN", { weekday: "long", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  }
+
+  // Deadlines
+  function renderDeadlines() {
+    const list = document.getElementById("deadlineList");
+    const count = document.getElementById("deadlineCount");
+    count.textContent = `${state.deadlines.length} mục`;
+    list.innerHTML = "";
+    const now = Date.now();
+
+    state.deadlines.forEach((d) => {
+      const diff = new Date(d.target).getTime() - now;
+      let label = "Đã hết hạn";
+      if (diff > 0) {
+        const days = Math.floor(diff / 86400000);
+        const hours = Math.floor((diff % 86400000) / 3600000);
+        const mins = Math.floor((diff % 3600000) / 60000);
+        label = `${days}n ${hours}g ${mins}p`;
+      }
+      const row = document.createElement("div");
+      row.className = "deadline-item";
+      row.innerHTML = `
+        <div>
+          <div style="font-weight:700;">${escapeHtml(d.title)}</div>
+          <div style="font-size:0.78rem; color:var(--muted);">${d.target.replace("T", " ")}</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="countdown-tag">${label}</span>
+          <button type="button" class="small-btn danger" data-del-dl="${d.id}">x</button>
+        </div>
+      `;
+      list.appendChild(row);
+    });
+
+    list.querySelectorAll("[data-del-dl]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.deadlines = state.deadlines.filter((x) => x.id !== btn.dataset.delDl);
+        saveState();
+        renderDeadlines();
+      });
+    });
+  }
+
+  document.getElementById("deadlineForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = document.getElementById("deadlineTitle").value.trim();
+    const target = document.getElementById("deadlineDate").value;
+    if (!title || !target) return;
+    state.deadlines.push({ id: crypto.randomUUID(), title, target });
+    saveState();
+    e.target.reset();
+    renderDeadlines();
+  });
+
+  // Pomodoro + Web Audio ambient
+  let pomoSeconds = Number(document.getElementById("pomoMinutes").value) * 60;
+  let pomoTimer = null;
+  let audioCtx = null;
+  let noiseNode = null;
+
+  function renderPomo() {
+    const m = Math.floor(pomoSeconds / 60);
+    const s = pomoSeconds % 60;
+    document.getElementById("pomoClock").textContent =
+      `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    document.getElementById("pomoSessionCount").textContent = `${state.pomoSessions} phiên hoàn tất`;
+  }
+
+  document.getElementById("pomoMinutes").addEventListener("change", (e) => {
+    clearInterval(pomoTimer);
+    pomoTimer = null;
+    pomoSeconds = Number(e.target.value) * 60;
+    renderPomo();
+  });
+
+  document.getElementById("pomoStartBtn").addEventListener("click", () => {
+    if (pomoTimer) return;
+    pomoTimer = setInterval(() => {
+      if (pomoSeconds > 0) {
+        pomoSeconds--;
+        renderPomo();
+      } else {
+        clearInterval(pomoTimer);
+        pomoTimer = null;
+        state.pomoSessions++;
+        const lastIdx = state.weeklyScores.length - 1;
+        state.weeklyScores[lastIdx] = Math.min(100, (state.weeklyScores[lastIdx] || 0) + 5);
+        saveState();
+        renderPomo();
+        renderCharts();
+      }
+    }, 1000);
+  });
+
+  document.getElementById("pomoPauseBtn").addEventListener("click", () => {
+    clearInterval(pomoTimer);
+    pomoTimer = null;
+  });
+
+  document.getElementById("pomoResetBtn").addEventListener("click", () => {
+    clearInterval(pomoTimer);
+    pomoTimer = null;
+    pomoSeconds = Number(document.getElementById("pomoMinutes").value) * 60;
+    renderPomo();
+  });
+
+  document.getElementById("toggleAudioBtn").addEventListener("click", (e) => {
+    const preset = document.getElementById("musicPreset").value;
+    if (noiseNode) {
+      noiseNode.disconnect();
+      noiseNode = null;
+      e.target.textContent = "Bật âm thanh";
+      return;
+    }
+    if (preset === "none") return;
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const bufferSize = 2 * audioCtx.sampleRate;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let lastOut = 0.0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      data[i] = (lastOut + 0.02 * white) / 1.02;
+      lastOut = data[i];
+      data[i] *= preset === "rain" ? 0.25 : 0.1;
+    }
+    const src = audioCtx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+    src.connect(audioCtx.destination);
+    src.start(0);
+    noiseNode = src;
+    e.target.textContent = "Tắt âm thanh";
+  });
+
+  // Todos
+  function renderTodos() {
+    const list = document.getElementById("todoList");
+    const prog = document.getElementById("todoProgress");
+    const doneCount = state.todos.filter((t) => t.done).length;
+    prog.textContent = `${doneCount}/${state.todos.length} xong`;
+    list.innerHTML = "";
+
+    state.todos.forEach((t) => {
+      const li = document.createElement("li");
+      li.className = `todo-item ${t.done ? "done" : ""}`;
+      li.innerHTML = `
+        <div class="todo-left">
+          <input type="checkbox" ${t.done ? "checked" : ""} data-toggle-todo="${t.id}">
+          <span>${escapeHtml(t.text)}</span>
+        </div>
+        <button type="button" class="small-btn danger" data-del-todo="${t.id}">x</button>
+      `;
+      list.appendChild(li);
+    });
+
+    list.querySelectorAll("[data-toggle-todo]").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        const item = state.todos.find((x) => x.id === cb.dataset.toggleTodo);
+        if (item) {
+          item.done = cb.checked;
+          saveState();
+          renderTodos();
+        }
+      });
+    });
+
+    list.querySelectorAll("[data-del-todo]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.todos = state.todos.filter((x) => x.id !== btn.dataset.delTodo);
+        saveState();
+        renderTodos();
+      });
+    });
+  }
+
+  document.getElementById("todoForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = document.getElementById("todoInput");
+    const text = input.value.trim();
+    if (!text) return;
+    state.todos.unshift({ id: crypto.randomUUID(), text, done: false });
+    saveState();
+    input.value = "";
+    renderTodos();
+  });
+
+  // Timetable
+  function renderTimetable() {
+    const tbody = document.getElementById("timetableBody");
+    tbody.innerHTML = "";
+    state.slots.sort((a, b) => a.time.localeCompare(b.time));
+
+    state.slots.forEach((slot, idx) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="slot-time">${slot.time}</td>
+        <td class="slot-task ${slot.task ? "has-task" : ""}" data-edit-slot="${idx}">${escapeHtml(slot.task || "— Nhấn để thêm công việc —")}</td>
+        <td><button type="button" class="small-btn" data-del-slot="${idx}">Xóa</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    tbody.querySelectorAll("[data-edit-slot]").forEach((cell) => {
+      cell.addEventListener("click", () => {
+        const idx = Number(cell.dataset.editSlot);
+        const current = state.slots[idx].task || "";
+        const updated = prompt(`Nhập công việc cho mốc ${state.slots[idx].time}:`, current);
+        if (updated !== null) {
+          state.slots[idx].task = updated.trim();
+          saveState();
+          renderTimetable();
+        }
+      });
+    });
+
+    tbody.querySelectorAll("[data-del-slot]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.delSlot);
+        state.slots.splice(idx, 1);
+        saveState();
+        renderTimetable();
+      });
+    });
+  }
+
+  document.getElementById("customSlotForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const time = document.getElementById("customSlotTime").value;
+    const task = document.getElementById("customSlotTask").value.trim();
+    if (!time || !task) return;
+    const existing = state.slots.find((s) => s.time === time);
+    if (existing) {
+      existing.task = task;
+    } else {
+      state.slots.push({ time, task });
+    }
+    saveState();
+    e.target.reset();
+    renderTimetable();
+  });
+
+  // Charts
+  document.getElementById("logTodayProgressBtn").addEventListener("click", () => {
+    const lastIdx = state.weeklyScores.length - 1;
+    state.weeklyScores[lastIdx] = Math.min(100, (state.weeklyScores[lastIdx] || 0) + 3);
+    const mIdx = new Date().getMonth();
+    state.monthlyScores[mIdx] = Math.min(100, (state.monthlyScores[mIdx] || 0) + 2);
+    saveState();
+    renderCharts();
+  });
+
+  function renderCharts() {
+    const styles = getComputedStyle(document.documentElement);
+    const ink = styles.getPropertyValue("--ink").trim();
+    const accent = styles.getPropertyValue("--accent").trim();
+    const muted = styles.getPropertyValue("--muted").trim();
+
+    drawLineChart(document.getElementById("weeklyChart"), ["T2", "T3", "T4", "T5", "T6", "T7", "CN"], state.weeklyScores, ink, accent, muted);
+    drawBarChart(document.getElementById("monthlyChart"), ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12"], state.monthlyScores, ink, accent, muted);
+  }
+
+  function drawLineChart(canvas, labels, values, ink, accent, muted) {
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const padL = 42, padR = 20, padT = 22, padB = 34;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    ctx.strokeStyle = muted;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, padT + plotH);
+    ctx.lineTo(padL + plotW, padT + plotH);
+    ctx.stroke();
+
+    const pts = values.map((v, i) => {
+      const x = padL + (i / Math.max(1, values.length - 1)) * plotW;
+      const y = padT + plotH - (Math.max(0, Math.min(100, v)) / 100) * plotH;
+      return { x, y, v };
+    });
+
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+    ctx.stroke();
+
+    ctx.fillStyle = ink;
+    ctx.font = "bold 12px sans-serif";
+    ctx.textAlign = "center";
+    pts.forEach((p, i) => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = accent;
+      ctx.fill();
+      ctx.fillStyle = ink;
+      ctx.fillText(String(p.v), p.x, p.y - 9);
+      ctx.fillText(labels[i] || "", p.x, padT + plotH + 20);
+    });
+  }
+
+  function drawBarChart(canvas, labels, values, ink, accent, muted) {
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const padL = 38, padR = 16, padT = 22, padB = 34;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    ctx.strokeStyle = muted;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, padT + plotH);
+    ctx.lineTo(padL + plotW, padT + plotH);
+    ctx.stroke();
+
+    const step = plotW / values.length;
+    const barW = Math.max(12, step * 0.56);
+
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "center";
+
+    values.forEach((v, i) => {
+      const clamped = Math.max(0, Math.min(100, v));
+      const bh = (clamped / 100) * plotH;
+      const x = padL + i * step + (step - barW) / 2;
+      const y = padT + plotH - bh;
+
+      ctx.fillStyle = accent;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(x, y, barW, bh);
+      ctx.strokeRect(x, y, barW, bh);
+
+      ctx.fillStyle = ink;
+      ctx.fillText(labels[i] || "", x + barW / 2, padT + plotH + 20);
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function initAll() {
+    applyTheme();
+    updateClock();
+    renderDeadlines();
+    renderPomo();
+    renderTodos();
+    renderTimetable();
+    renderCharts();
+  }
+
+  initAll();
+  setInterval(updateClock, 1000);
+  setInterval(renderDeadlines, 30000);
+})();
+</script>
+</body>
+</html>
